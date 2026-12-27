@@ -144,13 +144,15 @@ impl DirsFactory {
         }
         if !file.exists() {
             log::error!(
-                "Dirs::new_from_file: Not found: {}, pwd: {}",
+                "DirsFactory::create_from_file: Not found: {}, pwd: {}",
                 file.display(),
-                std::env::current_dir().unwrap().display()
+                std::env::current_dir()
+                    .map(|dir| dir.display().to_string())
+                    .unwrap_or_else(|err| format!("<unknown: {err}>"))
             );
             Err(Error::NotFound(file.to_path_buf()))
         } else if file.is_dir() {
-            log::error!("Dirs::new_from_file: Not a file: {}", file.display());
+            log::error!("DirsFactory::create_from_file: Not a file: {}", file.display());
             Err(Error::NotFile(file.to_path_buf()))
         } else {
             build_from_list_file(file, config)
@@ -472,8 +474,10 @@ mod tests {
 
     #[test]
     fn test_fail_to_create_dirs_by_non_existent_file() {
-        let _ = DirsFactory::create_from_file("src/not_exist_file.txt", &Config::new(".", false))
+        let file = Path::new("src/not_exist_file.txt");
+        let err = DirsFactory::create_from_file(file, &Config::new(".", false))
             .expect_err("Expected error when creating Dirs from a non-existent file");
+        assert!(matches!(err, Error::NotFound(path) if path == file));
     }
 
     #[test]
