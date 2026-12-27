@@ -206,6 +206,18 @@ mod tests {
         assert_eq!(r.status, Status::NoMoreSibling);
     }
 
+    /// The step at the limits of `i32` is out of range, and must not overflow.
+    #[test]
+    fn test_huge_step_out_of_range() {
+        for nexter in ["next", "previous"] {
+            for step in ["2147483647", "-2147483648"] {
+                let r = perform_ok(&["sibling", "--type", nexter, "-s", step, "testdata/basic/c"]);
+                assert_eq!(r.text, "", "--type {nexter} -s {step}");
+                assert_eq!(r.status, Status::NoMoreSibling, "--type {nexter} -s {step}");
+            }
+        }
+    }
+
     /// The `--base-path` option overrides the parent directory of the `DIR` argument.
     #[test]
     fn test_base_path() {

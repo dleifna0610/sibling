@@ -61,13 +61,13 @@ impl Nexter for Last {
 
 impl Nexter for Previous {
     fn next_with<'a>(&self, dirs: &'a impl Nextable, step: i32) -> Option<Dir<'a>> {
-        next_impl(dirs, -step)
+        next_impl(dirs, -i64::from(step))
     }
 }
 
 impl Nexter for Next {
     fn next_with<'a>(&self, dirs: &'a impl Nextable, step: i32) -> Option<Dir<'a>> {
-        next_impl(dirs, step)
+        next_impl(dirs, i64::from(step))
     }
 }
 
@@ -100,12 +100,15 @@ impl Nexter for Keep {
 /// The unknown current directory ([`Nextable::current_index`] is [`None`]) is
 /// treated as the position before the first directory. Therefore, the next
 /// directory of it is the first one, and it has no previous directory.
-fn next_impl<'a>(dirs: &'a impl Nextable, step: i32) -> Option<Dir<'a>> {
+///
+/// The `step` is an [`i64`] so that no [`i32`] step given by the user overflows,
+/// neither by negating it nor by adding it to the current index.
+fn next_impl<'a>(dirs: &'a impl Nextable, step: i64) -> Option<Dir<'a>> {
     let current = dirs
         .current_index()
-        .map_or(-1, |index| i32::try_from(index).unwrap());
+        .map_or(-1, |index| i64::try_from(index).unwrap());
     let next = current + step;
-    let length = i32::try_from(dirs.dirs().len()).unwrap();
+    let length = i64::try_from(dirs.dirs().len()).unwrap();
     log::trace!("next_impl(step={step}, current={current}, next={next})");
     if next < 0 || next >= length {
         log::warn!("next_impl: out of range (next={next}, len={length})",);
