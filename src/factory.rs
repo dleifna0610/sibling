@@ -17,9 +17,11 @@ pub enum NotOnDirs {
     /// Fail with [`Error::NotFound`]; the given current directory and the
     /// target directories do not agree with each other.
     #[default]
+    #[value(help = "Report an error if the current directory is outside the target directories")]
     Error,
     /// Traverse as if the current directory were before the first one, hence,
     /// the next directory of it is the first of the target directories.
+    #[value(help = "Treat the current directory as preceding the first target directory")]
     BeforeFirst,
 }
 
