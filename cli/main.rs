@@ -286,6 +286,13 @@ mod tests {
     }
 
     #[test]
+    fn test_not_on_dirs_help() {
+        let help = cli::SiblingOpts::try_parse_from(["sibling", "--help"]).unwrap_err();
+        assert_eq!(help.kind(), clap::error::ErrorKind::DisplayHelp);
+        assert!(!help.to_string().contains("[`Error::NotFound`]"), "{help}");
+    }
+
+    #[test]
     fn test_not_found() {
         let r = perform_from(&["sibling", "testdata/basic/not_exist_dir"]);
         assert!(r.is_err());
